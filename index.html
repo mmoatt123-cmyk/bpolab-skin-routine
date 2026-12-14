@@ -722,11 +722,7 @@
     { id: 'u_brush', title: '4. 브러쉬 · 퍼프 교체 또는 세척', desc: '화장 도구 균 번식 막기! 싹 세척하거나 새 걸로' }
   ];
 
-  const DEFAULT_REVIEWS = [
-    { nick: '@minji_22', text: '수건 끊고 페이스타올+양산 쓰니까 5일 차부터 붉은기 확 줄었어요!', day: 'Day 5' },
-    { nick: '@soo_skin', text: '물 8잔이랑 잠 7~8시간 체크하는 거 은근 중독성 있어서 매일 켜요 ㅋㅋ', day: 'Day 9' },
-    { nick: '@yuna.b', text: '스킨케어 싹 멈추고 연고만 발랐더니 오돌토돌 올라오던 게 잠잠해졌어요', day: 'Day 14' }
-  ];
+  const DEFAULT_REVIEWS = [];
 
   let currentDay = Number(sessionStorage.getItem('bpolab_day') || '1');
 
@@ -857,14 +853,22 @@
   function renderReviews() {
     const reviews = getReviews();
     const chips = document.getElementById('topReviewChips');
-    chips.innerHTML = reviews.slice(0, 5).map(r =>
-      `<div class="review-chip">"${escapeHtml(r.text)}"<span>${escapeHtml(r.nick)} · ${escapeHtml(r.day)}</span></div>`
-    ).join('');
+    if (reviews.length === 0) {
+      chips.innerHTML = `<div class="review-chip" style="color:var(--text-muted);max-width:none">아직 등록된 후기가 없어요. 첫 번째 후기를 남겨 보세요! ✍️</div>`;
+    } else {
+      chips.innerHTML = reviews.slice(0, 5).map(r =>
+        `<div class="review-chip">"${escapeHtml(r.text)}"<span>${escapeHtml(r.nick)} · ${escapeHtml(r.day)}</span></div>`
+      ).join('');
+    }
 
     const list = document.getElementById('reviewList');
-    list.innerHTML = reviews.map(r =>
-      `<div class="review-card"><div>${escapeHtml(r.text)}</div><div class="review-card-meta">${escapeHtml(r.nick)} · ${escapeHtml(r.day)}</div></div>`
-    ).join('');
+    if (reviews.length === 0) {
+      list.innerHTML = `<div style="text-align:center;padding:18px 10px;color:var(--text-muted);font-size:13px;">아직 등록된 후기가 없어요.<br>오늘 루틴 실천하고 첫 후기를 남겨 보세요! 🤍</div>`;
+    } else {
+      list.innerHTML = reviews.map(r =>
+        `<div class="review-card"><div>${escapeHtml(r.text)}</div><div class="review-card-meta">${escapeHtml(r.nick)} · ${escapeHtml(r.day)}</div></div>`
+      ).join('');
+    }
   }
 
   function addReview() {
